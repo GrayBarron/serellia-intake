@@ -237,8 +237,16 @@
   <hr class="rule">
 
   <section>
-    <label class="q-label" for="charName">Character name</label>
-    <input type="text" id="charName" placeholder="Their name">
+    <div class="two-col">
+      <div>
+        <label class="q-label" for="playerName">Player</label>
+        <input type="text" id="playerName" autocomplete="name" placeholder="Your real name">
+      </div>
+      <div>
+        <label class="q-label" for="charName">Character name</label>
+        <input type="text" id="charName" placeholder="Their name">
+      </div>
+    </div>
   </section>
 
   <section>
@@ -547,7 +555,7 @@
 
   /* ---- Elements ---- */
   var el = function (id) { return document.getElementById(id); };
-  var charName = el("charName");
+  var playerName = el("playerName"), charName = el("charName");
   var genderM = el("genderM"), genderF = el("genderF");
   var nationSel = el("nation"), raceSel = el("race"), nationHint = el("nationHint"), nationHistory = el("nationHistory"), raceInfo = el("raceInfo");
   var drowSection = el("drowSection"), drowBorn = el("drowBorn"), drowLock = el("drowLock");
@@ -684,7 +692,7 @@
     }
 
     var detailOk = (!isDrow || drowBorn.value) && (!isDb || dbColor.value);
-    var ready = charName.value.trim() && state.gender &&
+    var ready = playerName.value.trim() && charName.value.trim() && state.gender &&
       nationSel.value && raceSel.value && detailOk && clazzSel.value && crimeSel.value !== "";
     writeBtn.disabled = !ready;
   }
@@ -752,6 +760,7 @@
     var isOther = raceSel.value === "Other";
     var crime = CRIMES[parseInt(crimeSel.value, 10)];
     return {
+      player: playerName.value.trim(),
       character: charName.value.trim(),
       gender: state.gender,
       nation: nationSel.value,
@@ -769,7 +778,7 @@
     recName.textContent = d.character;
     recSummary.textContent = summary;
     var detailBit = d.detail ? " (" + d.detail + ")" : "";
-    recMeta.textContent = d.gender + " · " + d.race + detailBit + " · " + d.nation + " · " + d.clazz + " · " + d.crimeLabel;
+    recMeta.textContent = d.gender + " · " + d.race + detailBit + " · " + d.nation + " · " + d.clazz + " · " + d.crimeLabel + " · played by " + d.player;
     recordWrap.classList.remove("hidden");
     startOver.classList.remove("hidden");
 
@@ -809,7 +818,7 @@
   }
 
   function reset() {
-    charName.value = "";
+    playerName.value = ""; charName.value = "";
     setGender("");
     nationSel.disabled = false;
     fillNations(null); nationSel.value = "";
@@ -832,7 +841,7 @@
   genderF.addEventListener("click", function () { setGender("Female"); });
   nationSel.addEventListener("change", onNationChange);
   raceSel.addEventListener("change", onRaceChange);
-  [charName, drowBorn, dbColor, otherWhat, clazzSel, crimeSel].forEach(function (n) {
+  [playerName, charName, drowBorn, dbColor, otherWhat, clazzSel, crimeSel].forEach(function (n) {
     n.addEventListener("input", refresh);
     n.addEventListener("change", refresh);
   });
@@ -866,8 +875,9 @@
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
-          subject: "Serellia character: " + d.character,
+          subject: "Serellia character: " + d.character + " (" + d.player + ")",
           from_name: "The Warden's Ledger",
+          player: d.player,
           character: d.character,
           gender: d.gender,
           nation: d.nation,
